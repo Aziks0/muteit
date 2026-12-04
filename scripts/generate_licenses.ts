@@ -57,28 +57,28 @@ const trimNewLines = (licenses: Licenses) => {
 };
 
 const removeOurselves = (licenses: Licenses) => {
-  const gplIndex = licenses.findIndex(
-    (license) => license.id === 'GPL-3.0-or-later',
+  const licenseIndex = licenses.findIndex(
+    (license) => license.id === cargo.package.license,
   );
   assert.notEqual(
-    gplIndex,
+    licenseIndex,
     -1,
-    '`GPL-3.0-or-later` license is not in the list.',
+    `\`${cargo.package.license}\` license is not in the list.`,
   );
-  const crateIndex = licenses[gplIndex].used_by.findIndex(
+  const crateIndex = licenses[licenseIndex].used_by.findIndex(
     (usedBy) => usedBy.crate.name === cargo.package.name,
   );
   assert.notEqual(
     crateIndex,
     -1,
-    `\`${cargo.package.name}\` is not in the list of \`GPL-3.0-or-later\` "used by".`,
+    `\`${cargo.package.name}\` is not in the list of \`${cargo.package.license}\` "used by".`,
   );
 
   // Remove the license entirely if we are the only one using it.
-  if (licenses[gplIndex].used_by.length === 1) {
-    licenses.splice(gplIndex, 1);
+  if (licenses[licenseIndex].used_by.length === 1) {
+    licenses.splice(licenseIndex, 1);
   } else {
-    licenses[gplIndex].used_by.splice(crateIndex, 1);
+    licenses[licenseIndex].used_by.splice(crateIndex, 1);
   }
 };
 
