@@ -46,9 +46,9 @@ const trimNewLines = (licenses: Licenses) => {
       if (char !== '\n' && char !== '\r') break;
     }
 
-    let last = license.text.length;
+    let last = license.text.length - 1;
     for (; last >= 0; last--) {
-      const char = license.text[last - 1];
+      const char = license.text[last];
       if (char !== '\n' && char !== '\r') break;
     }
 
