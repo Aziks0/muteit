@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2025-2026 Benjamin DIDIER <contact@aziks.aleeas.com>
-# 
+#
 # SPDX-License-Identifier: CC0-1.0
 
 [package]
@@ -18,11 +18,11 @@ windows-core = { workspace = true }
 constcat = "0.6.1"
 widestring = { version = "1.2.1", default-features = false }
 
-[build-dependencies]
-windows-bindgen = { workspace = true }
-
 [dev-dependencies]
 alone = { path = ".", features = ["__test"] }
+
+[build-dependencies]
+windows-bindgen = { workspace = true }
 
 [lints]
 workspace = true

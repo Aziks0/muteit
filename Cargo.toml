@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2025-2026 Benjamin DIDIER <contact@aziks.aleeas.com>
-# 
+#
 # SPDX-License-Identifier: CC0-1.0
 
 [workspace]
@@ -17,35 +17,36 @@ members = [
 default-members = ["crates/muteit"]
 
 [workspace.dependencies]
-thiserror = "2.0.16"
-minijinja = { version = "3.0.4", default-features = false }
 futures-util = { version = "0.3.32", default-features = false }
+minijinja = { version = "3.0.4", default-features = false }
 serde = "1.0.229"
-
-# Same version needed for all the windows crates.
-[workspace.dependencies.windows-core]
-version = "0.100.0"
-[workspace.dependencies.windows-bindgen]
-version = "0.100.0"
+thiserror = "2.0.16"
 
 # Same version needed for all the iced crates.
 [workspace.dependencies.iced]
 version = "0.14.0-rc.0.3"
 default-features = false
-features = ["tiny-skia", "tokio", "crisp", "advanced"]
+features = ["advanced", "crisp", "tiny-skia", "tokio"]
+
+[workspace.dependencies.windows-bindgen]
+version = "0.100.0"
+
+# Same version needed for all the windows crates.
+[workspace.dependencies.windows-core]
+version = "0.100.0"
 
 [workspace.lints.clippy]
 # We prefer "module inception" over putting everything in `mod.rs`.
 module_inception = "allow"
 
 [workspace.lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ['cfg(loom)'] }
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(loom)"] }
+
+[profile.release]
+lto = true
+panic = "abort"
+codegen-units = 1
 
 [patch.crates-io]
 iced = { git = "https://github.com/Aziks0/iced.git", tag = "v0.14.0-rc.0.3" }
 iced_core = { git = "https://github.com/Aziks0/iced.git", tag = "v0.14.0-rc.0.3" }
-
-[profile.release]
-codegen-units = 1
-lto = true
-panic = "abort"

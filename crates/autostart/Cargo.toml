@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Benjamin DIDIER <contact@aziks.aleeas.com>
-# 
+#
 # SPDX-License-Identifier: CC0-1.0
 
 [package]
@@ -16,11 +16,11 @@ __test = []
 thiserror = { workspace = true }
 windows-core = { workspace = true }
 
-[build-dependencies]
-windows-bindgen = { workspace = true }
-
 [dev-dependencies]
 autostart = { path = ".", features = ["__test"] }
+
+[build-dependencies]
+windows-bindgen = { workspace = true }
 
 [lints]
 workspace = true

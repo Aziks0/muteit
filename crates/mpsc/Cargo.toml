@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Benjamin DIDIER <contact@aziks.aleeas.com>
-# 
+#
 # SPDX-License-Identifier: CC0-1.0
 
 [package]
@@ -14,11 +14,11 @@ futures-util = { workspace = true }
 
 crossbeam-utils = "0.8.21"
 
-[target.'cfg(loom)'.dependencies]
-loom = { version = "0.7.2", features = ["futures"] }
-
 [dev-dependencies]
 futures-executor = "0.3.33"
+
+[target."cfg(loom)".dependencies]
+loom = { version = "0.7.2", features = ["futures"] }
 
 [lints]
 workspace = true
