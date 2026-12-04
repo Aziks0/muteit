@@ -35,7 +35,7 @@ await $`mkdir -p ${distDirectory} ${archiveDirectory}`;
 console.log('Building binary...');
 const executablePath = path.join(archiveDirectory, `${env.NAME}.exe`);
 await $`cargo build --release --no-default-features`;
-await $`mv target/release/muteit.exe ${executablePath}`;
+await $`mv target/release/${cargo.package.name}.exe ${executablePath}`;
 
 console.log('Generating licenses...');
 const licenseFilePath = path.join(archiveDirectory, 'LICENSES.md');

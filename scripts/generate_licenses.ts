@@ -15,6 +15,7 @@ const nunjucks: typeof import('nunjucks') = await import('nunjucks@3.2.4');
 
 import { SetCwdWorkspace, TempDirectory } from './utils.module';
 
+import cargo from '../crates/muteit/Cargo.toml';
 import env from '../crates/muteit/env.toml';
 import ccBy from '../LICENSES/CC-BY-NC-SA-4.0.txt';
 import gpl from '../LICENSES/GPL-3.0-or-later.txt';
@@ -64,20 +65,20 @@ const removeOurselves = (licenses: Licenses) => {
     -1,
     '`GPL-3.0-or-later` license is not in the list.',
   );
-  const muteitIndex = licenses[gplIndex].used_by.findIndex(
-    (usedBy) => usedBy.crate.name === 'muteit',
+  const crateIndex = licenses[gplIndex].used_by.findIndex(
+    (usedBy) => usedBy.crate.name === cargo.package.name,
   );
   assert.notEqual(
-    muteitIndex,
+    crateIndex,
     -1,
-    '`muteit` is not in the list of `GPL-3.0-or-later` "used by".',
+    `\`${cargo.package.name}\` is not in the list of \`GPL-3.0-or-later\` "used by".`,
   );
 
   // Remove the license entirely if we are the only one using it.
   if (licenses[gplIndex].used_by.length === 1) {
     licenses.splice(gplIndex, 1);
   } else {
-    licenses[gplIndex].used_by.splice(muteitIndex, 1);
+    licenses[gplIndex].used_by.splice(crateIndex, 1);
   }
 };
 
