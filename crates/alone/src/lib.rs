@@ -66,12 +66,12 @@ pub mod __private {
     #[doc(hidden)]
     #[inline]
     pub fn is_alone(unique: PCWSTR) -> Result<bool, String> {
-        use crate::windows::Win32::{CreateMutexW, ERROR_ALREADY_EXISTS};
+        use crate::windows::{CreateMutexW, ERROR_ALREADY_EXISTS};
         use windows_core::{HRESULT, WIN32_ERROR};
 
         // We don't care about the returned handle. We just care about whether there is an error or not.
         // Windows won't destroy the mutex until we either call `CloseHandle` or the program exits.
-        let failed = unsafe { CreateMutexW(None, false, unique).0.is_null() };
+        let failed = unsafe { CreateMutexW(None, false, unique).is_null() };
 
         // Call `GetLastError`.
         let err = HRESULT::from_thread();

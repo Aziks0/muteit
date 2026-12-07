@@ -115,11 +115,7 @@ fn set_envs() -> Context {
 }
 
 fn generate_windows_binding() {
-    let out_dir = env::var("OUT_DIR").unwrap();
-    let path = Path::new(&out_dir).join("windows.rs");
-
     Bindgen::new()
-        .output(path)
         .filters([
             "CoInitializeEx",
             "COINIT_APARTMENTTHREADED",
@@ -127,6 +123,7 @@ fn generate_windows_binding() {
             "SM_CXICON",
             "SM_CXSMICON",
         ])
+        .full()
         .write();
 }
 

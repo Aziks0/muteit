@@ -10,12 +10,9 @@ use regex::RegexBuilder;
 use windows_bindgen::Bindgen;
 
 fn generate_windows_binding() {
-    let out_dir = env::var("OUT_DIR").unwrap();
-    let path = Path::new(&out_dir).join("windows.rs");
-
     Bindgen::new()
-        .output(path)
         .filters(["MapVirtualKeyExW", "MAPVK_VSC_TO_VK"])
+        .full()
         .write();
 }
 

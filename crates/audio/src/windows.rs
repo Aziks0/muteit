@@ -11,12 +11,6 @@
     clippy::useless_transmute
 )]
 
-include!(concat!(env!("OUT_DIR"), "/windows.rs"));
-
-// FIXME: Those can't be filtered out, so this removes clippy warning about dead code.
-const _: Windows::Win32::EDataFlow = Windows::Win32::EDataFlow_enum_count;
-const _: Windows::Win32::ERole = Windows::Win32::ERole_enum_count;
-
-pub use Windows::*;
+include!(concat!(env!("OUT_DIR"), "/bindings.rs"));
 
 pub type DeviceState = u32;

@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use crate::windows::Win32::{HINSTANCE, HMODULE, IMAGE_DOS_HEADER};
+use crate::windows::{HMODULE, IMAGE_DOS_HEADER};
 
 // SPDX-SnippetBegin
 //
@@ -29,9 +29,7 @@ pub const fn get_instance_handle() -> HMODULE {
         static mut __ImageBase: IMAGE_DOS_HEADER;
     }
 
-    let image_base_ptr = &raw mut __ImageBase as *mut _;
-
-    HINSTANCE(image_base_ptr as _)
+    &raw mut __ImageBase as _
 }
 
 // SPDX-SnippetEnd

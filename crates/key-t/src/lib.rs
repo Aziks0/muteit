@@ -15,7 +15,7 @@ mod windows;
 use iced::keyboard::key::Code;
 
 use crate::code::code_to_scancode;
-use crate::windows::Win32::{MAPVK_VSC_TO_VK, MapVirtualKeyExW};
+use crate::windows::{MAPVK_VSC_TO_VK, MapVirtualKeyExW};
 
 /// Convert a Windows scancode to a logical [`Virtual-Key`].
 ///

@@ -2,7 +2,9 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-use crate::windows::Win32::{IAudioEndpointVolume, IAudioEndpointVolumeCallback};
+use windows_core::BOOL;
+
+use crate::windows::{IAudioEndpointVolume, IAudioEndpointVolumeCallback};
 
 use crate::enumerator::{DeviceInformation, get_interface_by_id};
 use crate::interface::AudioInterface;
@@ -25,8 +27,9 @@ pub struct AudioController {
 impl AudioController {
     /// Get whether the device is muted or not.
     pub fn get_mute(&self) -> Result<bool> {
-        let result = unsafe { self.interface.GetMute()? }.as_bool();
-        Ok(result)
+        let mut result = BOOL(0);
+        unsafe { self.interface.GetMute(&mut result).ok()? };
+        Ok(result.as_bool())
     }
 
     /// Set whether the device is muted or not.

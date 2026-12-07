@@ -23,7 +23,7 @@ use std::mem;
 
 use windows_core::{PCSTR, w};
 
-use crate::windows::Win32::{
+use crate::windows::{
     FreeLibrary, GetProcAddress, LoadLibraryW, OSVERSIONINFOW, RtlGetVersion, STATUS_SUCCESS,
 };
 
@@ -62,7 +62,7 @@ pub fn setup() {
     unsafe {
         let module = LoadLibraryW(w!("uxtheme.dll"));
 
-        if module.0.is_null() {
+        if module.is_null() {
             return;
         }
 

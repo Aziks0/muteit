@@ -2,9 +2,9 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-use windows_core::implement;
+use windows_core::{HRESULT, implement};
 
-use crate::windows::Win32::{E_INVALIDARG, IMMNotificationClient, IMMNotificationClient_Impl};
+use crate::windows::{E_INVALIDARG, IMMNotificationClient, IMMNotificationClient_Impl};
 
 use crate::WindowsResult;
 use crate::enumerator::{FlowVariant, Role, State};
@@ -58,10 +58,10 @@ where
 {
     fn OnDefaultDeviceChanged(
         &self,
-        flow: crate::windows::Win32::EDataFlow,
-        role: crate::windows::Win32::ERole,
+        flow: crate::windows::EDataFlow,
+        role: crate::windows::ERole,
         device_id: &windows_core::PCWSTR,
-    ) -> windows_core::Result<()> {
+    ) -> HRESULT {
         // There might be no device available, which means no default device, so this method can
         // give a null pointer as a device ID.
         let device_id = (!device_id.is_null())
@@ -74,11 +74,12 @@ where
 
         self.0
             .on_default_device_change(flow.into(), role.into(), device_id)
+            .into()
     }
 
-    fn OnDeviceAdded(&self, device_id: &windows_core::PCWSTR) -> windows_core::Result<()> {
+    fn OnDeviceAdded(&self, device_id: &windows_core::PCWSTR) -> HRESULT {
         if device_id.is_null() {
-            return Err(E_INVALIDARG.into());
+            return E_INVALIDARG;
         }
         // SAFETY: This was given to us by the Windows API, it should be valid to read.
         let device_id = unsafe {
@@ -87,12 +88,12 @@ where
                 .expect("Device ID should be valid UTF-8.")
         };
 
-        self.0.on_device_added(device_id)
+        self.0.on_device_added(device_id).into()
     }
 
-    fn OnDeviceRemoved(&self, device_id: &windows_core::PCWSTR) -> windows_core::Result<()> {
+    fn OnDeviceRemoved(&self, device_id: &windows_core::PCWSTR) -> HRESULT {
         if device_id.is_null() {
-            return Err(E_INVALIDARG.into());
+            return E_INVALIDARG;
         }
         // SAFETY: This was given to us by the Windows API, it should be valid to read.
         let device_id = unsafe {
@@ -101,16 +102,16 @@ where
                 .expect("Device ID should be valid UTF-8.")
         };
 
-        self.0.on_device_removed(device_id)
+        self.0.on_device_removed(device_id).into()
     }
 
     fn OnDeviceStateChanged(
         &self,
         device_id: &windows_core::PCWSTR,
         new_state: crate::windows::DeviceState,
-    ) -> windows_core::Result<()> {
+    ) -> HRESULT {
         if device_id.is_null() {
-            return Err(E_INVALIDARG.into());
+            return E_INVALIDARG;
         }
         // SAFETY: This was given to us by the Windows API, it should be valid to read.
         let device_id = unsafe {
@@ -119,15 +120,17 @@ where
                 .expect("Device ID should be valid UTF-8.")
         };
 
-        self.0.on_device_state_change(device_id, new_state.into())
+        self.0
+            .on_device_state_change(device_id, new_state.into())
+            .into()
     }
 
     fn OnPropertyValueChanged(
         &self,
         _device_id: &windows_core::PCWSTR,
-        _key: &crate::windows::Win32::PROPERTYKEY,
-    ) -> windows_core::Result<()> {
-        Ok(())
+        _key: &crate::windows::PROPERTYKEY,
+    ) -> HRESULT {
+        HRESULT(0)
     }
 }
 

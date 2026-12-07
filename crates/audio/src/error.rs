@@ -4,8 +4,8 @@
 
 use windows_core::{HRESULT, WIN32_ERROR};
 
-use crate::windows::Win32::{
-    AUDCLNT_E_DEVICE_INVALIDATED as AUDCLNT_E_DEVICE_INVALIDATED_WIN32, CO_E_NOTINITIALIZED,
+use crate::windows::{
+    AUDCLNT_E_DEVICE_INVALIDATED, CO_E_NOTINITIALIZED,
     ERROR_DEVICE_REMOVED as ERROR_DEVICE_REMOVED_WIN32,
     ERROR_NO_SUCH_DEVICE_INTERFACE as ERROR_NO_SUCH_DEVICE_INTERFACE_WIN32,
 };
@@ -35,8 +35,6 @@ impl From<windows_core::Error> for Error {
             WIN32_ERROR(ERROR_DEVICE_REMOVED_WIN32 as _).to_hresult();
         const ERROR_NO_SUCH_DEVICE_INTERFACE: HRESULT =
             WIN32_ERROR(ERROR_NO_SUCH_DEVICE_INTERFACE_WIN32 as _).to_hresult();
-        const AUDCLNT_E_DEVICE_INVALIDATED: HRESULT =
-            WIN32_ERROR(AUDCLNT_E_DEVICE_INVALIDATED_WIN32 as _).to_hresult();
 
         match error.code() {
             AUDCLNT_E_DEVICE_INVALIDATED => Self::DeviceInvalidated,

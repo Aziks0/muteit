@@ -4,6 +4,4 @@
 
 #![allow(non_snake_case, clippy::upper_case_acronyms)]
 
-include!(concat!(env!("OUT_DIR"), "/windows.rs"));
-
-pub use Windows::*;
+include!(concat!(env!("OUT_DIR"), "/bindings.rs"));

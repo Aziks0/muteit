@@ -5,7 +5,7 @@
 use bitflags::bitflags;
 use serde::{Deserialize, Serialize};
 
-use crate::windows::Windows::Win32::{MOD_ALT, MOD_CONTROL, MOD_SHIFT, MOD_WIN};
+use crate::windows::{MOD_ALT, MOD_CONTROL, MOD_SHIFT, MOD_WIN};
 
 bitflags! {
     /// The state of the keyboard modifiers.

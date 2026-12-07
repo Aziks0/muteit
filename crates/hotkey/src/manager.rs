@@ -15,7 +15,7 @@ use std::{mem, ptr};
 
 use windows_core::{PCWSTR, w};
 
-use crate::windows::Win32::{
+use crate::windows::{
     CW_USEDEFAULT, CreateWindowExW, DefWindowProcW, DestroyWindow, ERROR_HOTKEY_ALREADY_REGISTERED,
     HMODULE, HWND, LPARAM, LRESULT, MOD_NOREPEAT, RegisterClassW, RegisterHotKey, UnregisterHotKey,
     WM_HOTKEY, WNDCLASSW, WPARAM, WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
@@ -104,7 +104,7 @@ impl HotKeyManager {
         };
 
         let success = unsafe { RegisterClassW(&WINDOW_CLASS) };
-        if success.0 == 0 {
+        if success == 0 {
             return Err(Error::RegisteringClass(windows_core::Error::from_thread()));
         }
 
@@ -133,7 +133,7 @@ impl HotKeyManager {
             )
         };
 
-        if ptr::eq(window_handle.0, ptr::null_mut()) {
+        if ptr::eq(window_handle, ptr::null_mut()) {
             return Err(Error::CreatingWindow(windows_core::Error::from_thread()));
         }
 
@@ -186,7 +186,7 @@ unsafe extern "system" fn hotkey_manager_proc(
 ) -> LRESULT {
     match message as _ {
         WM_HOTKEY => {
-            let hotkey = HotKey::from_id(wparam.0 as _);
+            let hotkey = HotKey::from_id(wparam as _);
             let event = HotKeyEvent::Pressed { hotkey };
 
             // SAFETY: The window and `Channel` are owned—and created—by `HotKeyManager`. The window
@@ -195,7 +195,7 @@ unsafe extern "system" fn hotkey_manager_proc(
             // instantiated.
             unsafe { Channel::send_blocking(event) };
 
-            LRESULT(0)
+            0
         }
         _ => unsafe { DefWindowProcW(window_handle, message, wparam, lparam) },
     }

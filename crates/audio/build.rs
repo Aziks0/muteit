@@ -2,17 +2,10 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-use std::env;
-use std::path::Path;
-
 use windows_bindgen::Bindgen;
 
 fn generate_windows_binding() {
-    let out_dir = env::var("OUT_DIR").unwrap();
-    let path = Path::new(&out_dir).join("windows.rs");
-
     Bindgen::new()
-        .output(path)
         .filters([
             "ERROR_NOT_FOUND",
             "ERROR_DEVICE_REMOVED",
@@ -33,10 +26,12 @@ fn generate_windows_binding() {
             "DEVICE_STATE_NOTPRESENT",
             "DEVICE_STATE_UNPLUGGED",
             "ERole",
+            "!ERole_enum_count",
             "eCommunications",
             "eConsole",
             "eMultimedia",
             "EDataFlow",
+            "!EDataFlow_enum_count",
             "eAll",
             "eCapture",
             "eRender",
@@ -48,6 +43,7 @@ fn generate_windows_binding() {
             "STGM_READ",
             "PropVariantToBSTR",
         ])
+        .full()
         .write();
 }
 

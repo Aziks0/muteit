@@ -2,17 +2,10 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-use std::env;
-use std::path::Path;
-
 use windows_bindgen::Bindgen;
 
 fn generate_windows_binding() {
-    let out_dir = env::var("OUT_DIR").unwrap();
-    let path = Path::new(&out_dir).join("windows.rs");
-
     Bindgen::new()
-        .output(path)
         .filters([
             "LoadLibraryW",
             "FreeLibrary",
@@ -21,6 +14,7 @@ fn generate_windows_binding() {
             "OSVERSIONINFOW",
             "STATUS_SUCCESS",
         ])
+        .full()
         .write();
 }
 

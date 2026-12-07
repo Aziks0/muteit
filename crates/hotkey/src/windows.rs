@@ -8,6 +8,4 @@
     clippy::too_many_arguments
 )]
 
-include!(concat!(env!("OUT_DIR"), "/windows.rs"));
-
-pub use Windows::*;
+include!(concat!(env!("OUT_DIR"), "/bindings.rs"));

@@ -2,10 +2,10 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-use windows_core::implement;
+use windows_core::{HRESULT, implement};
 
 use crate::WindowsResult;
-use crate::windows::Win32::{
+use crate::windows::{
     AUDIO_VOLUME_NOTIFICATION_DATA, E_INVALIDARG, IAudioEndpointVolumeCallback,
     IAudioEndpointVolumeCallback_Impl,
 };
@@ -51,9 +51,9 @@ impl<Subscriber> IAudioEndpointVolumeCallback_Impl for AudioControllerEventProxy
 where
     Subscriber: AudioControllerEvents + 'static,
 {
-    fn OnNotify(&self, data: *mut AUDIO_VOLUME_NOTIFICATION_DATA) -> windows_core::Result<()> {
+    fn OnNotify(&self, data: *mut AUDIO_VOLUME_NOTIFICATION_DATA) -> HRESULT {
         if data.is_null() {
-            return Err(E_INVALIDARG.into());
+            return E_INVALIDARG;
         }
 
         // SAFETY:
@@ -62,7 +62,7 @@ where
         // - We expect Windows to properly initialize the struct it gave us
         let new_data = unsafe { data.read() };
 
-        self.0.on_new_data(new_data.into())
+        self.0.on_new_data(new_data.into()).into()
     }
 }
 

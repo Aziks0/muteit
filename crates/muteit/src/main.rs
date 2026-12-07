@@ -28,7 +28,7 @@ use alone::is_alone;
 
 use crate::app::App;
 
-use crate::windows::Win32::{COINIT_APARTMENTTHREADED, CoInitializeEx};
+use crate::windows::{COINIT_APARTMENTTHREADED, CoInitializeEx};
 
 #[derive(Debug)]
 enum Message {

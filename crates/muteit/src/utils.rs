@@ -14,7 +14,7 @@ use iced::{Size, Task, window};
 
 use audio::interface::audio_controller::AudioController;
 
-use crate::windows::Win32::{GetSystemMetrics, SM_CXICON, SM_CXSMICON};
+use crate::windows::{GetSystemMetrics, SM_CXICON, SM_CXSMICON};
 
 pub type DeviceEnumerator<F> = Rc<RefCell<audio::enumerator::DeviceEnumerator<F>>>;
 

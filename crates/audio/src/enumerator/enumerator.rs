@@ -7,9 +7,9 @@ use std::marker::PhantomData;
 use std::ops::Deref;
 use std::rc::Rc;
 
-use windows_core::{HSTRING, PCWSTR, WIN32_ERROR};
+use windows_core::{BSTR, HSTRING, PCWSTR, WIN32_ERROR};
 
-use crate::windows::Win32::{
+use crate::windows::{
     CLSCTX_ALL, CoCreateInstance, CoTaskMemFree, E_INVALIDARG, ERROR_NOT_FOUND, IMMDevice,
     IMMDeviceEnumerator, IMMNotificationClient, MMDeviceEnumerator, PKEY_Device_FriendlyName,
     PropVariantToBSTR, STGM_READ,
@@ -243,26 +243,78 @@ impl<F: Flow> DeviceEnumerator<F> {
     /// ```
     pub fn refresh_with_state(&mut self, state: State) -> Result<()> {
         unsafe {
-            let endpoints = self
-                .enumerator
-                .EnumAudioEndpoints(F::DATA_FLOW, state.into())?;
+            let endpoints = {
+                let mut endpoints = Default::default();
+                self.enumerator
+                    .EnumAudioEndpoints(F::DATA_FLOW, state.into(), &mut endpoints)
+                    .ok()?;
 
-            let count = endpoints.GetCount()?;
+                // SAFETY: It can only be `None` (null) if there is an error, and we would have
+                // returned already if it was the case.
+                endpoints.unwrap_unchecked()
+            };
+
+            let count = {
+                let mut count = Default::default();
+                endpoints.GetCount(&mut count).ok()?;
+
+                count
+            };
+
             self.endpoints.clear();
             self.endpoints.reserve_exact(count as usize);
 
             for device_number in 0..count {
-                let device = endpoints.Item(device_number)?;
+                let device = {
+                    let mut device = Default::default();
+                    endpoints.Item(device_number, &mut device).ok()?;
+
+                    // SAFETY: It can only be `None` (null) if there is an error, and we would have
+                    // returned already if it was the case.
+                    device.unwrap_unchecked()
+                };
 
                 // Get a readable name for the device.
-                let property_store = device.OpenPropertyStore(STGM_READ as _)?;
-                let name_property = property_store.GetValue(&PKEY_Device_FriendlyName)?;
-                let name = PropVariantToBSTR(&name_property)?.display().to_string();
+                let name = {
+                    let property_store = {
+                        let mut property_store = Default::default();
+                        device
+                            .OpenPropertyStore(STGM_READ as _, &mut property_store)
+                            .ok()?;
 
-                let id = device.GetId()?;
-                let id = PCWSTR(id.0);
+                        // SAFETY: It can only be `None` (null) if there is an error, and we would
+                        // have returned already if it was the case.
+                        property_store.unwrap_unchecked()
+                    };
 
-                let state = device.GetState()?;
+                    let name_property = {
+                        let mut name_property = Default::default();
+                        property_store
+                            .GetValue(&PKEY_Device_FriendlyName, &mut name_property)
+                            .ok()?;
+
+                        name_property
+                    };
+
+                    let mut name = BSTR::new();
+                    PropVariantToBSTR(&name_property, &mut name).ok()?;
+
+                    name.display().to_string()
+                };
+
+                let id = {
+                    let mut id = Default::default();
+                    device.GetId(&mut id).ok()?;
+
+                    PCWSTR(id.0)
+                };
+
+                let state = {
+                    let mut state = 0;
+                    device.GetState(&mut state).ok()?;
+
+                    state
+                };
 
                 self.endpoints.push(DeviceInformation {
                     id,
@@ -355,8 +407,16 @@ impl<F: Flow> DeviceEnumerator<F> {
     ) -> Result<(I, State)> {
         unsafe {
             let device = get_device(&self.enumerator, &HSTRING::from(id.as_ref()))?;
-            let state = device.GetState()?.into();
+
+            let state = {
+                let mut state = Default::default();
+                device.GetState(&mut state).ok()?;
+
+                state.into()
+            };
+
             let interface: I::Interface = device.Activate(CLSCTX_ALL as _, None)?;
+
             Ok((I::new(interface), state))
         }
     }
@@ -397,7 +457,8 @@ where
     P: windows_core::Param<PCWSTR>,
 {
     unsafe {
-        enumerator.GetDevice(id).map_err(|err| {
+        let mut device = Default::default();
+        enumerator.GetDevice(id, &mut device).ok().map_err(|err| {
             // The value is also used for `PEER_E_NOT_FOUND` so I prefer to only check for this
             // error for the `IMMDeviceEnumerator::GetDevice` method.
             if err.code() == WIN32_ERROR(ERROR_NOT_FOUND as _).into() {
@@ -407,7 +468,11 @@ where
             } else {
                 Error::UnknownWindows(err)
             }
-        })
+        })?;
+
+        // SAFETY: It can only be `None` (null) if there is an error, and we would have returned
+        // already if it was the case.
+        Ok(device.unwrap_unchecked())
     }
 }
 
