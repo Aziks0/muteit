@@ -33,12 +33,12 @@ fn producer_consumer_full_contended() {
         let _ = tx.try_send(10);
     });
 
-    while let Some(_) = rx.try_receive() {}
+    while rx.try_receive().is_some() {}
 
-    let _ = t0.join().unwrap();
+    t0.join().unwrap();
     t1.join().unwrap();
 
-    while let Some(_) = rx.try_receive() {}
+    while rx.try_receive().is_some() {}
 }
 
 #[test]
@@ -60,7 +60,7 @@ fn async_receive() {
         val += block_on(rx.receive());
     }
 
-    let _ = t.join().unwrap();
+    t.join().unwrap();
 
     assert_eq!(rx.try_receive(), None);
     assert_eq!(val, 10);
@@ -77,7 +77,7 @@ fn async_stress() {
         let tx = tx.clone();
         thread::spawn(move || {
             for i in 0..VALUES {
-                while let Err(_) = tx.try_send(i) {
+                while tx.try_send(i).is_err() {
                     for _ in 0..5 {
                         std::hint::spin_loop();
                     }
