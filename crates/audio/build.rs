@@ -41,6 +41,8 @@ fn generate_windows_binding() {
             "PKEY_Device_FriendlyName",
             "IPropertyStore",
             "STGM_READ",
+            "INPLACE_S_TRUNCATED",
+            "S_OK",
             "PropVariantToBSTR",
         ])
         .full()

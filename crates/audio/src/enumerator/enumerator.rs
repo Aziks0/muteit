@@ -11,8 +11,8 @@ use windows_core::{BSTR, HSTRING, PCWSTR, WIN32_ERROR};
 
 use crate::windows::{
     CLSCTX_ALL, CoCreateInstance, CoTaskMemFree, E_INVALIDARG, ERROR_NOT_FOUND, IMMDevice,
-    IMMDeviceEnumerator, IMMNotificationClient, MMDeviceEnumerator, PKEY_Device_FriendlyName,
-    PropVariantToBSTR, STGM_READ,
+    IMMDeviceEnumerator, IMMNotificationClient, INPLACE_S_TRUNCATED, MMDeviceEnumerator,
+    PKEY_Device_FriendlyName, PropVariantToBSTR, S_OK, STGM_READ,
 };
 
 use crate::enumerator::{AudioDeviceEvents, AudioDeviceEventsProxy, Flow, State};
@@ -289,9 +289,12 @@ impl<F: Flow> DeviceEnumerator<F> {
 
                     let name_property = {
                         let mut name_property = Default::default();
-                        property_store
-                            .GetValue(&PKEY_Device_FriendlyName, &mut name_property)
-                            .ok()?;
+
+                        match property_store.GetValue(&PKEY_Device_FriendlyName, &mut name_property)
+                        {
+                            S_OK | INPLACE_S_TRUNCATED => {}
+                            err => return Err(Error::UnknownWindows(err.into())),
+                        }
 
                         name_property
                     };
