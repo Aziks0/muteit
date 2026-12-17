@@ -19,14 +19,16 @@ use views::*;
 
 use std::env::args;
 use std::hint;
+use std::sync::LazyLock;
 
 use iced::theme::Style;
-use iced::widget::text;
+use iced::widget::{column, text};
 use iced::{Element, Subscription, Task, Theme, window};
 
 use alone::is_alone;
 
 use crate::app::App;
+use crate::config::AppConfig;
 
 use crate::windows::{COINIT_APARTMENTTHREADED, CoInitializeEx};
 
@@ -122,7 +124,20 @@ impl InfallibleApp {
             Self::Error(err) => {
                 hint::cold_path();
 
-                text!("An error occurred: {:?}", err).into()
+                static RESET: LazyLock<Result<(), ()>> =
+                    LazyLock::new(|| AppConfig::reset().map_err(|_| ()));
+
+                let reset_message = match &*RESET {
+                    Ok(_) => "Your config has been reset to try and fix the error.",
+                    Err(_) => "Your config could not be reset.",
+                };
+
+                column![
+                    text!("An error occurred: {:?}", err),
+                    text!("{} You may try relaunching the application.", reset_message)
+                ]
+                .spacing(18)
+                .into()
             }
         }
     }

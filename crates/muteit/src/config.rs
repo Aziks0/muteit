@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use std::fs::File;
+use std::fs::{self, File};
 use std::hint;
 use std::io::{Read, Write};
 use std::path::PathBuf;
@@ -96,6 +96,14 @@ impl AppConfig {
         config_path.push("config.toml");
 
         Ok(LOCATION.get_or_init(|| config_path))
+    }
+
+    /// Reset the config file by removing it.
+    pub fn reset() -> Result<()> {
+        let config_path = Self::get_location()?;
+        fs::remove_file(config_path)?;
+
+        Ok(())
     }
 
     /// Load the configuration from the default location.
